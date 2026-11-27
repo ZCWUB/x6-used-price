@@ -1312,10 +1312,48 @@ footer p+p{margin-top:6px}
       ? `${months[0]} 起，每月一個點。只計入該月有開價的在售車。`
       : `目前只有 ${months[0]} 一期資料。`;
     const note = $("trend-note");
-    if (months.length < 3){
-      note.hidden = false;
-      note.textContent = `走勢需要至少兩個月才畫得出線，三個月以上才看得出方向。下次更新是 ${D.next_update}，之後每月一次。`;
-    } else note.hidden = true;
+    const msgs = [];
+    if (months.length < 3)
+      msgs.push(`走勢需要至少兩個月才畫得出線，三個月以上才看得出方向。`
+                + `下次更新是 ${D.next_update}，之後每月一次。`);
+    // 來源組成改變會造成假的月對月變化：某個來源整批消失（抓取失敗或站方擋了），
+    // 中位數會跟著跳，但那不是行情在動。只看單一來源時沒有這個問題。
+    if (months.length > 1 && state.s === "all"){
+      const miss = {};
+      for (const m of months)
+        for (const src of D.sources)
+          if (!(((D.month_counts || {})[m] || {})[src])) (miss[src] ||= []).push(m);
+      const partial = Object.entries(miss).filter(([, ms]) => ms.length < months.length);
+      if (partial.length)
+        msgs.push(partial.map(([src, ms]) =>
+            `${ms.join("、")} 沒有「${D.source_label[src]}」的資料`).join("；")
+          + `。這幾個月的來源組成跟其他月份不同，中位數的月對月變化有一部分來自這個差異，`
+          + `不是行情本身——想排除這個影響，用左側「來源」只看單一來源。`);
+    }
+    // 中位開價沒有扣掉車齡與里程：在賣的那批車變舊、里程變多，中位數就會掉，
+    // 但那不是行情在跌。兩期之間車況組成變化明顯時直接講出來。
+    if (months.length > 1){
+      const medOf = (l, f) => {
+        const v = l.map(r => r[f]).filter(x => x != null).sort((a, b) => a - b);
+        return v.length ? v[Math.floor(v.length / 2)] : null;
+      };
+      const prof = months.map((m, i) => { const l = rowsFor(i); return { n: l.length, y: medOf(l, "year"), km: medOf(l, "km") }; });
+      const shifts = [];
+      for (let i = 1; i < prof.length; i++){
+        const a = prof[i - 1], b = prof[i];
+        if (!a.n || !b.n || a.y == null || b.y == null || a.km == null || b.km == null) continue;
+        const dy = Math.abs(b.y - a.y), dk = Math.abs(b.km - a.km) / 1e4;
+        if (dy >= 1 || dk >= 1.5)
+          shifts.push(`${months[i]} 在賣的車，中位出廠年 ${a.y} → ${b.y}、`
+                    + `中位里程 ${(a.km / 1e4).toFixed(1)} → ${(b.km / 1e4).toFixed(1)} 萬公里`);
+      }
+      if (shifts.length)
+        msgs.push(shifts.join("；") + `。中位開價沒有扣掉車齡與里程的影響，`
+                + `這段變化有一大部分是「在賣的那批車換了」，不等於行情下跌。`
+                + `想看排除車況之後的價格，請看上面的折舊曲線與下面的「這台划算嗎」。`);
+    }
+    note.hidden = !msgs.length;
+    note.textContent = msgs.join(" ");
 
     const vals = series.flatMap(s => [s.all && s.all.med, s.bk && s.bk.med]).filter(v => v != null).map(wan);
     if (!vals.length){ box.innerHTML = '<p class="note">沒有符合條件的資料。</p>'; return; }
