@@ -161,6 +161,20 @@ td.flags{text-align:left;white-space:normal;min-width:130px;font-family:var(--f-
   border-radius:999px;padding:1px 7px;margin:1px 3px 1px 0;white-space:nowrap}
 .flag.hot{color:var(--warn-ink);background:var(--warn-bg)}
 .flag.best{color:var(--surface);background:var(--brand)}
+/* 各年份的通病：來源性質和站上其他數字完全不同，版面要看得出來是「另一種東西」 */
+.faults{display:grid;gap:10px;margin-top:14px}
+.fault{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--surface-2)}
+.fault.hit{border-color:var(--brand);background:var(--brand-soft)}
+.fault .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px}
+.fault .ti{font-weight:600;font-size:.9375rem}
+.fault .yr{font-family:var(--f-mono);font-size:.8125rem;color:var(--ink-2)}
+.fault .wt{font-size:.875rem;line-height:1.65;color:var(--ink-2);margin-top:5px}
+.fault .ck{font-size:.875rem;line-height:1.65;margin-top:6px;padding-left:10px;
+  border-left:2px solid var(--line-2)}
+.fault .ck b{font-weight:600;color:var(--ink-2)}
+.lv{display:inline-block;font-size:.6875rem;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.lv.official{color:var(--warn-ink);background:var(--warn-bg)}
+.lv.spec,.lv.owner{color:var(--ink-2);background:var(--sunk)}
 .deal-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:14px}
 .deal-form label{display:flex;flex-direction:column;gap:4px;font-size:.8125rem;color:var(--ink-2);min-width:0}
 .deal-form input,.deal-form select{font-family:var(--f-mono);font-size:.9375rem;color:var(--ink);
@@ -321,6 +335,21 @@ footer p+p{margin-top:6px}
         <p class="note" id="own-note"></p>
       </section>
 
+      <section class="card" aria-live="polite">
+        <h2>各年份的通病</h2>
+        <p class="sub">同一台車，不同年份要擔心的事不一樣。這一段是人工整理的參考，不是本站的開價資料。</p>
+        <div class="fgroup" style="margin-top:14px">
+          <div class="flabel">要看哪些</div>
+          <div class="chips" id="f-fault" role="group" aria-label="通病篩選">
+            <button type="button" class="chip" data-v="all">全部</button>
+            <button type="button" class="chip" data-v="official">原廠通報／召回</button>
+            <button type="button" class="chip" data-v="best">甜蜜點那年</button>
+          </div>
+        </div>
+        <div class="faults" id="ft-body"></div>
+        <p class="note" id="ft-note"></p>
+      </section>
+
       <section class="card">
         <h2>這台划算嗎</h2>
         <p class="sub">輸入你看中的那台車，和同條件的在售車比一比。</p>
@@ -391,7 +420,7 @@ footer p+p{margin-top:6px}
 </div>
 <div class="tip" id="tip" hidden></div>
 
-<script id="webdata" type="application/json">{"v": 1, "enc": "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"}</script>
+<script id="webdata" type="application/json">{"v": 1, "enc": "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"}</script>
 <script>
 (async function(){
   "use strict";
@@ -456,13 +485,19 @@ footer p+p{margin-top:6px}
      模型＝每年 base + rate × 當年車齡（萬元）。 */
   const MAINT = D.maintenance || { base: 0, rate: 0 };
 
+  /* 各年份的通病：整份資料檔裡唯一不是從開價算出來的東西（見 src/modelx/issues.py）。
+     level 分三級：official 原廠通報或召回公告、spec 那個年份的規格真的不一樣、
+     owner 車主社群回報。頁面照這個順序顯示，並在註腳講明來源性質。 */
+  const FAULTS = D.faults || null;
+  const FAULT_VIEWS = ["all", "official", "best"];
+
   /* 三個站台都在同一個網域底下（zcwub.github.io/<倉庫>/），localStorage 會互通——
      key 不分站的話，Tesla 的車系與保養預設值會被帶到 Cayenne 頁。 */
   const LS_KEY = "ct-web-state-" + (D.site || "default");
 
   /* ---------- 狀態：網址 hash 優先，其次本機記憶，最後是預設值 ---------- */
   const DEFAULT = { m: 0, y: "all", f: "all", a: "all", g: "all", s: "all", w: null, k: null,
-                    h: 3, ak: 1.5, mb: MAINT.base, mr: MAINT.rate };
+                    h: 3, ak: 1.5, mb: MAINT.base, mr: MAINT.rate, fv: "all" };
   const state = { ...DEFAULT };
   function readState(){
     Object.assign(state, DEFAULT);
@@ -482,10 +517,12 @@ footer p+p{margin-top:6px}
     const numOr = (v, d) => Number.isFinite(Number(v)) ? Number(v) : d;
     state.mb = Math.min(20, Math.max(0, numOr(state.mb, MAINT.base)));
     state.mr = Math.min(5, Math.max(0, numOr(state.mr, MAINT.rate)));
+    if (!FAULT_VIEWS.includes(state.fv)) state.fv = "all";
   }
   function writeState(){
     const o = { m: D.models[state.m], y: state.y, f: state.f, a: state.a, g: state.g, s: state.s,
-                w: state.w, k: state.k, h: state.h, ak: state.ak, mb: state.mb, mr: state.mr };
+                w: state.w, k: state.k, h: state.h, ak: state.ak, mb: state.mb, mr: state.mr,
+                fv: state.fv };
     const p = new URLSearchParams();
     if (KEY) p.set("key", KEY);          // 改條件時不能把鑰匙洗掉，否則複製網址分享會變成打不開
     for (const [k, v] of Object.entries(o))
@@ -598,6 +635,11 @@ footer p+p{margin-top:6px}
       renderOwnership(); writeState();
     });
   }
+  $("f-fault").addEventListener("click", e => {
+    const b = e.target.closest("button.chip");
+    if (!b) return;
+    state.fv = b.dataset.v; renderFaults(); writeState();
+  });
   for (const id of ["d-year", "d-km", "d-fam", "d-adas", "d-price"])
     $(id).addEventListener("input", () => renderDealResult());
 
@@ -943,7 +985,13 @@ footer p+p{margin-top:6px}
   /* ---------- 持有成本 ----------
      假設：N 年後這台車的價格，等於今天同車齡、同里程的車。
      買入里程取該車齡在售車的中位里程，之後每年加上使用者設定的里程。 */
+  let ownBest = null;                                   // 目前試算出來的甜蜜點那一列，供通病區塊對年份
   function renderOwnership(){
+    ownBest = null;
+    renderOwnershipTable();
+    renderFaults();
+  }
+  function renderOwnershipTable(){
     const H = state.h, ak = state.ak, mb = state.mb, mr = state.mr;
     [...document.querySelectorAll("#f-hold .chip")].forEach(b =>
       b.setAttribute("aria-pressed", String(Number(b.dataset.v) === H)));
@@ -973,12 +1021,20 @@ footer p+p{margin-top:6px}
       for (let j = 0; j < H; j++) t += Math.max(0, mb + mr * (a + j));
       return t * 1e4;
     };
+    // 這個出廠年有沒有「只發生在某幾年」的原廠通報或召回。全年份的項目刻意不算：
+    // 每一列都會中，標了等於沒標，還會把真正有年份差異的那幾列淹掉。
+    // 年份也只是近似——召回真正的範圍是按生產日期與車身號碼劃的。
+    const officialAt = year => !FAULTS ? 0
+      : (FAULTS.by_model[D.models[state.m]] || []).filter(i => i.level === "official"
+          && (i.since != null || i.until != null)
+          && (i.since == null || year >= i.since) && (i.until == null || year <= i.until)).length;
     const rows = cv.ages.map(a => {
       const km0 = cv.typicalKm.get(a);
       const buy = priceAt(cv, a, km0, slope), sell = priceAt(cv, a + H, km0 + H * ak * 1e4, slope);
       if (!buy || !sell) return null;
       const per = (buy.p - sell.p) / H, mper = maintOf(a) / H;
       return { a, km0, buy: buy.p, sell: sell.p, kind: sell.kind, per, mper, tot: per + mper,
+               fault: officialAt(SNAP_YEAR - a),
                gen: ra != null && a <= ra && a + H >= ra, battery: a + H > BATTERY_YEARS, n: cv.cnt.get(a) };
     }).filter(Boolean);
     if (!rows.length){
@@ -990,11 +1046,13 @@ footer p+p{margin-top:6px}
     // （車價本來就剩沒多少），拿它當基準會建議去買一台 15 年的老車。
     const cheapest = rows.reduce((b, r) => !b || r.tot < b.tot ? r : b, null);
     const best = rows.find(r => r.a === kneeAge) || cheapest;
+    ownBest = best;
     const young = rows[0];
     body.innerHTML = rows.map(r => {
       const flags = [];
       if (r === best) flags.push('<span class="flag best">甜蜜點</span>');
       if (r === cheapest && r !== best) flags.push('<span class="flag">合計最低</span>');
+      if (r.fault) flags.push('<span class="flag hot">這年有召回／通報</span>');
       if (r.kind === "extrap") flags.push('<span class="flag">賣價為推估</span>');
       if (r.kind === "interp") flags.push('<span class="flag">賣價為內插</span>');
       if (r.gen) flags.push('<span class="flag hot">含改款斷點</span>');
@@ -1049,6 +1107,9 @@ footer p+p{margin-top:6px}
 
     note.textContent = (SINCE_NOTE ? SINCE_NOTE + " " : "")
       + (thin.length ? thin.join(" ") + " " : "")
+      + (rows.some(r => r.fault)
+          ? `標「這年有召回／通報」的列，是那幾個出廠年專屬的原廠通報或召回公告`
+            + `（不分年份、每一台都適用的項目不標在這裡）；細節看下面「各年份的通病」。` : "")
       + `保養維修不在本站的資料範圍內——上面那兩格是粗估的起點，`
       + `請換成你自己的預算或保養廠報價，整張表與「總成本最低」會跟著重算。`
       + `折舊與保養的方向相反：車越舊折舊越少、保養越貴，兩者相加才會出現最低點。`
@@ -1058,6 +1119,54 @@ footer p+p{margin-top:6px}
       + `試算假設 ${H} 年後這台車的價格，等於今天同車齡、同里程的車；標「含改款斷點」的列，`
       + `推算路徑跨過了今天新舊世代的價差。超出資料範圍的年份以同世代年跌率推估。`
       + `一律用金額比較：「折價佔買價的百分比」會因為貴車的分母大而偏低，看起來划算、實際掏出去的錢卻更多，所以不列。`;
+  }
+
+  /* ---------- 各年份的通病 ----------
+     整頁唯一一塊不是算出來的內容，所以版面、分級與註腳都要讓它看起來是另一種東西。
+     和頁面其他部分的接點是「甜蜜點那一年」：上面的表格說哪個車齡最划算，
+     這裡接著說那一年要看什麼——否則就只是一篇貼在旁邊的文章。 */
+  function renderFaults(){
+    const box = $("ft-body"), note = $("ft-note"), wrap = box.closest("section"), chips = $("f-fault");
+    const all = FAULTS ? (FAULTS.by_model[D.models[state.m]] || []) : [];
+    if (!all.length){ wrap.hidden = true; return; }   // 還沒整理的車系不顯示空區塊
+    wrap.hidden = false;
+    // 買的是哪一年的車，之後年份不會變；賣價推估跨到的年份與這裡無關
+    const sweetYear = ownBest ? SNAP_YEAR - ownBest.a : null;
+    const applies = i => sweetYear != null
+      && (i.since == null || sweetYear >= i.since) && (i.until == null || sweetYear <= i.until);
+    // 標記只給「那一年專屬」的項目：全年份的項目每一年都適用，標了反而讓標記失去意義
+    const hits = i => applies(i) && (i.since != null || i.until != null);
+    if (state.fv === "best" && sweetYear == null) state.fv = "all";
+    [...chips.querySelectorAll(".chip")].forEach(b => {
+      b.hidden = b.dataset.v === "best" && sweetYear == null;   // 沒算出甜蜜點時這個選項沒意義
+      b.setAttribute("aria-pressed", String(b.dataset.v === state.fv));
+    });
+    const show = all.filter(i => state.fv === "all" ? true
+      : state.fv === "official" ? i.level === "official" : applies(i));
+    show.sort((a, b) => hits(b) - hits(a));          // 排序穩定，同一組內維持原本的分級順序
+    const yrLabel = i =>
+      i.since == null && i.until == null ? "全年份"
+      : i.since == null ? `${i.until} 年以前出廠`
+      : i.until == null ? `${i.since} 年以後出廠`
+      : i.since === i.until ? `${i.since} 年出廠`
+      : `${i.since}–${i.until} 年出廠`;
+    box.innerHTML = show.length ? show.map(i => `
+      <div class="fault${hits(i) ? " hit" : ""}">
+        <div class="hd"><span class="ti">${i.title}</span>
+          <span class="yr">${yrLabel(i)}</span>
+          <span class="lv ${i.level}">${FAULTS.level_label[i.level]}</span>
+          ${hits(i) ? `<span class="flag best">甜蜜點 ${sweetYear} 年對得上</span>` : ""}</div>
+        <p class="wt">${i.what}</p>
+        <p class="ck"><b>買前怎麼驗：</b>${i.check}</p>
+      </div>`).join("")
+      : `<p class="note" style="margin:0">這個條件下沒有要顯示的項目。</p>`;
+    const nOff = all.filter(i => i.level === "official").length;
+    note.textContent =
+      (sweetYear != null
+        ? `上面試算出來的甜蜜點是 ${sweetYear} 年的車；只有「那幾年專屬」的項目會被標起來並排在最前面，`
+          + `標成「全年份」的項目每一台都適用，不另外標。` : "")
+      + FAULTS.note
+      + `這個車系整理了 ${all.length} 項，其中 ${nOff} 項有原廠服務通報或召回公告的依據。`;
   }
 
   /* ---------- 這台划算嗎 ----------
